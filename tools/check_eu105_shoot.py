@@ -8,6 +8,13 @@ import re
 
 from check_eu105_live import MODE, TAG, Player
 
+# Observed controller inputs (angle, power) from a cold boot with an earned
+# Collection cart and Guilmon selected. Every decision is replayed in sequence.
+VICTORY = (
+    ((248,75),(136,75)), ((16,66),), ((248,75),(80,66),(136,75)),
+    ((248,66),(224,66),(136,75)), ((8,75),(144,75)),
+    ((16,45),(88,75),(224,66),(176,75)), ((248,45),(152,66),(152,75)),
+)
 
 def read_route():
     source = Path(__file__).with_name("bizhawk_probe_collection_seven_round_v90.lua").read_text()
@@ -16,7 +23,69 @@ def read_route():
             for index, shots in re.findall(r"\[(\d+)\]=\{((?:\{\d+,\d+,\d+,\d+\},?)+)\}", table)}
 
 
-def capture(core, rom, save, lang, out):
+def enter_shoot(p,lang,snap):
+    p.root()
+    assert p.byte(TAG) == 0xA0+lang
+    p.choose(4)
+    p.until(lambda: p.byte(p.task(0x1000)+0x1C)==2, "collection")
+    p.wait(88)
+    p.press("Down")
+    p.wait(16)
+    assert p.byte(p.task(0x1000)+0x1D)==1 and p.g.read16(0x03002AC8+14)==9
+    snap("selected")
+    p.choose(1)
+    p.until(lambda:p.g.read16(MODE)==4, "selection")
+    p.wait(95)
+    snap("character")
+    for _ in range(60):
+        if p.g.read16(MODE)==23:
+            return
+        p.press("A")
+    raise RuntimeError("Shoot did not start")
+
+
+def verify_victory(p,out):
+    p.until(lambda:p.word(p.task(0x1000))==0x08DB29DC,"first decision")
+    h = p.task(0x1000)
+    ctx = h+24
+    rounds = []
+    for n in range(7):
+        assert p.byte(ctx+0x2a)==n
+        for target,power in VICTORY[n]:
+            fired = False
+            for _ in range(2500):
+                cb = p.word(h)
+                if (cb==0x08DB29DC and fired) or cb==0x08DB2850:
+                    break
+                button = 0
+                if cb==0x08DB29DC:
+                    angle = p.g.read16(p.word(ctx+12)+40)&255
+                    button = "A" if angle//8==target//8 else ("Left" if (target-angle)%256<128 else "Right")
+                elif cb==0x08DB2A24 and p.byte(ctx+0x2F)>=power:
+                    button, fired = "A",True
+                p.wait(1,button)
+            assert fired
+        assert p.word(h)==0x08DB2850 and not p.g.read16(ctx+0x24)&2
+        rounds.append(n+1)
+        p.wait(1,"A")
+        if n<6:
+            p.until(lambda:p.word(h)==0x08DB29DC,"next round",3000)
+    p.until(lambda:p.word(h)==0x08DB294C,"seven-round completion")
+    pending = p.byte(0x03002328)
+    assert pending&16
+    p.wait(75)
+    p.g.screen().save(out/"completion.png")
+    p.until(lambda:p.g.read16(MODE)==20,"scene retirement")
+    p.title()
+    p.wait(55)
+    p.g.screen().save(out/"returned.png")
+    earned = p.g.save()
+    (out/"cleared.sav").write_bytes(earned)
+    return {"rounds":rounds,"won":True,"returned":True,"pending_reward":pending,
+            "saved_sha256":hashlib.sha256(earned).hexdigest()}
+
+
+def capture(core, rom, save, lang, out, victory=False):
     out.mkdir(exist_ok=True, parents=True)
     p = Player(core, rom, save)
     route = read_route()
@@ -25,24 +94,19 @@ def capture(core, rom, save, lang, out):
     def snap(name):
         p.g.screen().save(out / (name+".png"))
     try:
-        p.root()
-        assert p.byte(TAG) == 0xA0+lang
-        p.choose(4)
-        p.until(lambda: p.byte(p.task(0x1000)+0x1C)==2, "collection")
-        p.wait(88)
-        p.press("Down")
-        p.wait(16)
-        assert p.byte(p.task(0x1000)+0x1D)==1 and p.g.read16(0x03002AC8+14)==9
-        snap("selected")
-        p.choose(1)
-        p.until(lambda:p.g.read16(MODE)==4, "selection")
-        p.wait(95)
-        snap("character")
-        for _ in range(60):
-            if p.g.read16(MODE)==23:
-                break
-            p.press("A")
-        assert p.g.read16(MODE)==23
+        enter_shoot(p,lang,snap)
+        if victory:
+            evidence.update(verify_victory(p,out))
+            p.g.close()
+            p = Player(core,rom,out/"cleared.sav")
+            p.root()
+            assert p.byte(TAG)==0xA0+lang
+            p.choose(4)
+            p.until(lambda: p.byte(p.task(0x1000)+0x1C)==2,"collection after restart")
+            p.wait(88)
+            assert p.g.read16(0x03002AC8+14)==9
+            evidence["collection_after_restart"] = True
+            return
         header = previous = 0
         started = None
         active = None
@@ -133,4 +197,5 @@ if __name__ == "__main__":
     for key in ("core","rom","save","out"):
         parser.add_argument("--"+key, type=Path, required=True)
     parser.add_argument("--lang",type=int,choices=range(4,8),required=True)
+    parser.add_argument("--victory",action="store_true")
     capture(**vars(parser.parse_args()))
