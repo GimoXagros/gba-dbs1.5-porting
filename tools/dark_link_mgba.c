@@ -120,14 +120,19 @@ LINK_API int cable_gba_open(const void* rom, size_t size, const void* save, size
         cable_gba_close();
         return 0;
     }
+    /* Attach the backing file before EEPROM autodetection on the first read. */
+    if (saveSize) {
+        struct VFile* battery = VFileMemChunk(save, saveSize);
+        if (!battery || !linkCore->loadSave(linkCore, battery)) {
+            if (battery) battery->close(battery);
+            cable_gba_close();
+            return 0;
+        }
+    }
     linkCore->reset(linkCore);
     clockSample = mTimingCurrentTime(linkCore->timing);
     elapsed = 0;
     uartReset();
-    if (saveSize && !linkCore->savedataRestore(linkCore, save, saveSize, true)) {
-        cable_gba_close();
-        return 0;
-    }
     return 1;
 }
 LINK_API void cable_gba_until(uint64_t deadline) {
