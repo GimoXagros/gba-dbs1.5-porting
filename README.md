@@ -14,6 +14,8 @@
 
 [Eight-language release screenshots / 새 네 언어 화면 비교](docs/screenshots/european-languages-v105.png)
 
+**Contribute a language / 번역 참여** · [English JSON template / 영어 샘플 파일](localization/community/en.json) · [How to submit / 제출 방법](localization/community/README.md)
+
 ## English
 
 This fan port brings the WonderSwan Color edition of *Battle Spirit Ver. 1.5* to Game Boy Advance. Choose from 15 fighters, meet Calumon to evolve during a match, or open Collection after unlocking it to play seven rounds of Digimon Shoot. Choose from eight languages: English, Japanese, Korean, Digicode, French, German, Spanish and Italian.

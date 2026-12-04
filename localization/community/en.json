@@ -1,0 +1,123 @@
+{
+  "format_version": 1,
+  "language_code": "en",
+  "language_name": "English",
+  "strings": {
+    "title": {
+      "press_start": "PRESS START",
+      "win_counter": "{count} WIN[S]"
+    },
+    "main_menu": {
+      "one_player": "1P BATTLE",
+      "two_players": "2P BATTLE",
+      "options": "OPTIONS",
+      "d_ark": "D•ARK",
+      "collection": "COLLECTION"
+    },
+    "versus_menu": {
+      "ver_15": "VS VER1.5",
+      "legacy": "VS VER B•S"
+    },
+    "collection_menu": {
+      "tamer_tag": "TAMER TAG",
+      "digimon_shoot": "DIGIMON SHOOT",
+      "locked": "?"
+    },
+    "options": {
+      "time": "TIME",
+      "level": "LEVEL",
+      "easy": "EASY",
+      "normal": "NORMAL",
+      "hard": "HARD",
+      "sound_test": "SOUND TEST",
+      "erase_data": "ERASE DATA",
+      "no": "NO",
+      "yes": "YES",
+      "language": "LANGUAGE",
+      "language_name": "ENGLISH",
+      "assist": "ASSIST",
+      "return": "RETURN",
+      "save_error": "SAVE ERROR"
+    },
+    "battle_assist": {
+      "heading": "BATTLE ASSIST",
+      "d_spirit": "D-SPIRIT",
+      "boss_hp_one": "BOSS HP 1",
+      "apply": "APPLY",
+      "back": "BACK",
+      "off": "OFF",
+      "on": "ON",
+      "save_error": "SAVE ERROR",
+      "adjust_by_100": "L -100   R +100"
+    },
+    "character_select": {
+      "heading": "CHARACTER SELECT",
+      "slot_00": "GUILMON",
+      "slot_01": "TERRIERMON",
+      "slot_02": "RENAMON",
+      "slot_03": "VEEMON",
+      "slot_04": "WORMMON",
+      "slot_05": "AGUMON",
+      "slot_06": "SUKAMON",
+      "slot_07": "AGUMON",
+      "slot_08": "LOPMON",
+      "slot_09": "GABUMON",
+      "slot_10": "AGUMON",
+      "slot_11": "IMPMON",
+      "slot_12": "GUILMON",
+      "slot_13": "PATAMON",
+      "slot_14": "GATOMON"
+    },
+    "battle": {
+      "stage": "BATTLE {number}",
+      "final_stage": "FINAL BATTLE",
+      "ready": "READY",
+      "go": "GO!!",
+      "pause_continue": "CONTINUE",
+      "pause_quit": "QUIT",
+      "battle_over": "BATTLE OVER"
+    },
+    "results": {
+      "wins": "WINS",
+      "draw": "DRAW",
+      "last_chance": "LAST CHANCE!",
+      "score": "SCORE"
+    },
+    "records": {
+      "score_ranking": "SCORE RANKING",
+      "first": "1ST",
+      "second": "2ND",
+      "third": "3RD",
+      "versus_record": "VS RECORD"
+    },
+    "digimon_shoot": {
+      "ready": "READY",
+      "go": "GO!!",
+      "win": "WIN",
+      "lose": "LOSE",
+      "game_over": "GAME OVER",
+      "cleared": "CONGRATULATIONS!",
+      "power": "Pow",
+      "maximum": "Max"
+    },
+    "tamer_tag": {
+      "heading": "TAMER TAG",
+      "no_tags": "YOU HAVE NO TAGS",
+      "read_error": "TAG READ ERROR",
+      "invalid_data": "INVALID TAG DATA",
+      "retry_save": "SAVE ERROR: PRESS A",
+      "fantastic": "FANTASTIC",
+      "unbelievable": "UNBELIEVABLE!!",
+      "master": "MASTER",
+      "congratulations": "CONGRATULATIONS!"
+    },
+    "ending": {
+      "congratulations": "CONGRATULATIONS!"
+    },
+    "link": {
+      "d_ark_wait": "PLEASE WAIT.",
+      "link_error": "LINK ERROR!"
+    }
+  },
+  "notes": ""
+}
