@@ -71,7 +71,9 @@ def sprites(b):
         frames = [art.native_parts(b.rom,p0,i) for i in range(16)]
         tiles = atlas(b.rom,p0)
         eu0 = address(b.eu,RESULT_BANK+12*idx+4)
-        assert b.eu[address(b.eu,RESULT_BANK+12*idx+8):][:40]==b.rom[message_data[2]-BASE:][:40]
+        local_pal = address(b.eu,RESULT_BANK+12*idx+8)
+        old_pal = message_data[2]-BASE
+        assert b.eu[local_pal:local_pal+40]==b.rom[old_pal:old_pal+40]
         for layout, image in ((0,pixel_label(b.eu,eu0,0)),(15,defeat_label(letters,text))):
             grid = min(((gx,gy) for gx in range(8) for gy in range(8)),
                        key=lambda g:len({((x-g[0])//8,(y-g[1])//8) for x,y in image}))
